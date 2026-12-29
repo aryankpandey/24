@@ -1,4 +1,4 @@
-const CACHE_NAME = '24-cache-v8';
+const CACHE_NAME = '24-cache-v9';
 const urlsToCache = [
     './',
     './index.html',
@@ -13,13 +13,10 @@ const urlsToCache = [
     './settings.html',
     './login.html',
     './profile.html',
-    './admin.html',
     './style.css',
     './script.js',
     './settings.js',
-    './admin.js',
     './theme-manager.js',
-    './storage-service.js',
     './supabase-config.js',
     './supabase-client.js',
     './auth.js',
@@ -27,16 +24,13 @@ const urlsToCache = [
     './utils.js',
     './manifest.json',
     './icons/icon-192.svg',
-    './icons/icon-512.svg',
-    './icons/upi-qr.png'
+    './icons/icon-512.svg'
 ];
 
 self.addEventListener('install', event => {
     event.waitUntil(
         caches.open(CACHE_NAME)
-            .then(cache => {
-                return cache.addAll(urlsToCache);
-            })
+            .then(cache => cache.addAll(urlsToCache))
             .then(() => self.skipWaiting())
     );
 });
@@ -47,7 +41,7 @@ self.addEventListener('activate', event => {
         caches.keys().then(cacheNames => {
             return Promise.all(
                 cacheNames.map(cacheName => {
-                    if (cacheAllowlist.indexOf(cacheName) === -1) {
+                    if (!cacheAllowlist.includes(cacheName)) {
                         return caches.delete(cacheName);
                     }
                 })
@@ -58,7 +52,8 @@ self.addEventListener('activate', event => {
 
 self.addEventListener('fetch', event => {
     const reqUrl = event.request.url || '';
-    // Always bypass cache for Supabase API & Auth requests and non-GET requests
+
+    // Always bypass cache for Supabase API/Auth, CDN SDK, and non-GET requests
     if (
         event.request.method !== 'GET' ||
         reqUrl.includes('.supabase.co') ||
@@ -67,10 +62,17 @@ self.addEventListener('fetch', event => {
         return;
     }
 
+    // Network-first with cache fallback for same-origin app shell files:
+    // ensures theme/CSS/HTML updates arrive immediately online and still work 100% offline.
     event.respondWith(
-        caches.match(event.request)
-            .then(response => {
-                return response || fetch(event.request);
+        fetch(event.request)
+            .then(networkResponse => {
+                if (networkResponse && networkResponse.ok && reqUrl.startsWith(self.location.origin)) {
+                    const copy = networkResponse.clone();
+                    caches.open(CACHE_NAME).then(cache => cache.put(event.request, copy));
+                }
+                return networkResponse;
             })
+            .catch(() => caches.match(event.request))
     );
 });

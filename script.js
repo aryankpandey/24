@@ -13,7 +13,7 @@ function getLocalMidnight(now) {
 }
 
 function updateState(hoursRemaining) {
-    document.body.className = '';
+    document.body.classList.remove('state-warning', 'state-strong-urgency', 'state-urgency', 'state-tense');
     
     if (hoursRemaining < (10 / 60)) {
         // < 10 minutes

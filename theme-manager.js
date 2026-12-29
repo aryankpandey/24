@@ -1,5 +1,6 @@
-// theme-manager.js – Central Theme Engine for Project 24
-// Manages the 6 themes, dynamic CSS variable application, and entitlement checking.
+// theme-manager.js – Central Global Theme Engine for Project 24
+// Manages the 3 free themes (Dark, White, Purple) consistently across every page.
+// Saves locally for all users and syncs with Supabase user_settings when signed in.
 
 (function () {
     const THEME_CATALOG = [
@@ -7,7 +8,6 @@
             id: 'dark',
             name: 'Dark',
             type: 'free',
-            price: 0,
             desc: 'The original stark, minimalist dark identity of Project 24.',
             colors: ['#050505', '#1a1a1a', '#e0e0e0']
         },
@@ -15,64 +15,43 @@
             id: 'white',
             name: 'White',
             type: 'free',
-            price: 0,
             desc: 'Clean, high-clarity bright white interface for daytime focus.',
-            colors: ['#ffffff', '#f0f0f0', '#111111']
+            colors: ['#f7f7f8', '#e0e0e4', '#111111']
         },
         {
             id: 'purple',
             name: 'Purple',
             type: 'free',
-            price: 0,
-            desc: 'A rich, premium royal purple aesthetic with subtle lavender accents.',
-            colors: ['#0d0714', '#221235', '#c77dff']
-        },
-        {
-            id: 'neon',
-            name: 'Neon',
-            type: 'premium',
-            price: 29,
-            durationDays: 365,
-            desc: 'High-contrast cyber-neon atmosphere with luminous cyan accents.',
-            colors: ['#04080e', '#0f1f2e', '#00f0ff']
-        },
-        {
-            id: 'deep-blue',
-            name: 'Deep Blue',
-            type: 'premium',
-            price: 29,
-            durationDays: 365,
-            desc: 'Dark midnight navy canvas evoking deep night oceanic calm.',
-            colors: ['#060b14', '#132036', '#4a9eff']
-        },
-        {
-            id: 'light-blue',
-            name: 'Light Blue',
-            type: 'premium',
-            price: 29,
-            durationDays: 365,
-            desc: 'Soft ethereal sky blue tones designed for calm, tranquil pacing.',
-            colors: ['#0b151f', '#1a2e42', '#7dd3fc']
+            desc: 'A rich, calm royal purple aesthetic with subtle lavender accents.',
+            colors: ['#0d0714', '#2e1847', '#c77dff']
         }
     ];
 
     const STORAGE_KEY = 'p24_active_theme';
+    const VALID_IDS = THEME_CATALOG.map(t => t.id);
 
-    // Synchronously apply active theme before first render to prevent FOUC
+    function resolveThemeId(themeId) {
+        return VALID_IDS.includes(themeId) ? themeId : 'dark';
+    }
+
     function getStoredTheme() {
         try {
-            return localStorage.getItem(STORAGE_KEY) || 'dark';
+            const raw = localStorage.getItem(STORAGE_KEY) || 'dark';
+            const resolved = resolveThemeId(raw);
+            if (resolved !== raw) {
+                localStorage.setItem(STORAGE_KEY, resolved);
+            }
+            return resolved;
         } catch (e) {
             return 'dark';
         }
     }
 
     function applyThemeToDOM(themeId) {
-        const validIds = THEME_CATALOG.map(t => t.id);
-        const resolved = validIds.includes(themeId) ? themeId : 'dark';
+        const resolved = resolveThemeId(themeId);
         document.documentElement.setAttribute('data-theme', resolved);
-        
-        // Also update meta theme-color for mobile address bars
+
+        // Update mobile address bar color
         const metaThemeColor = document.querySelector('meta[name="theme-color"]');
         if (metaThemeColor) {
             const themeObj = THEME_CATALOG.find(t => t.id === resolved);
@@ -82,13 +61,22 @@
         }
     }
 
-    // Immediately run on script load
+    // Apply synchronously before CSS paints to prevent theme flash
     applyThemeToDOM(getStoredTheme());
+
+    // Keep multiple open tabs synchronized automatically
+    window.addEventListener('storage', (e) => {
+        if (e.key === STORAGE_KEY) {
+            const nextTheme = resolveThemeId(e.newValue);
+            applyThemeToDOM(nextTheme);
+            window.dispatchEvent(new CustomEvent('p24-theme-changed', { detail: { themeId: nextTheme } }));
+        }
+    });
 
     // Public Theme Manager API
     window.ThemeManager = {
         getCatalog() {
-            return [...THEME_CATALOG];
+            return THEME_CATALOG.map(t => ({ ...t }));
         },
 
         getTheme(themeId) {
@@ -99,62 +87,21 @@
             return getStoredTheme();
         },
 
-        async isUnlocked(themeId) {
-            const theme = this.getTheme(themeId);
-            if (!theme || theme.type === 'free') {
-                return true;
+        setTheme(themeId, options = {}) {
+            const resolved = resolveThemeId(themeId);
+            try {
+                localStorage.setItem(STORAGE_KEY, resolved);
+            } catch (e) {
+                // Storage blocked — still apply in memory for this session
             }
-            if (window.StorageService) {
-                return await window.StorageService.hasActiveEntitlement(themeId);
+            applyThemeToDOM(resolved);
+            window.dispatchEvent(new CustomEvent('p24-theme-changed', { detail: { themeId: resolved } }));
+
+            // Sync with logged-in user's Supabase user_settings when available
+            if (!options.skipRemoteSync && window.AuthService && typeof window.AuthService.syncThemePreference === 'function') {
+                window.AuthService.syncThemePreference(resolved);
             }
-            return false;
-        },
-
-        async setTheme(themeId, options = {}) {
-            const theme = this.getTheme(themeId);
-            if (!theme) return false;
-
-            // Free themes can be set immediately
-            if (theme.type === 'free') {
-                localStorage.setItem(STORAGE_KEY, theme.id);
-                applyThemeToDOM(theme.id);
-                window.dispatchEvent(new CustomEvent('p24-theme-changed', { detail: { themeId: theme.id } }));
-                if (!options.skipRemoteSync && window.AuthService && typeof window.AuthService.syncThemePreference === 'function') {
-                    window.AuthService.syncThemePreference(theme.id);
-                }
-                return true;
-            }
-
-            // Premium themes require entitlement check
-            const unlocked = await this.isUnlocked(theme.id);
-            if (!unlocked) {
-                return false;
-            }
-
-            localStorage.setItem(STORAGE_KEY, theme.id);
-            applyThemeToDOM(theme.id);
-            window.dispatchEvent(new CustomEvent('p24-theme-changed', { detail: { themeId: theme.id } }));
             return true;
-        },
-
-        async validateActiveTheme() {
-            const current = getStoredTheme();
-            const theme = this.getTheme(current);
-            if (theme.type === 'premium') {
-                const unlocked = await this.isUnlocked(current);
-                if (!unlocked) {
-                    // Fallback to dark if entitlement expired or invalid
-                    console.warn(`Entitlement for ${current} is not active. Falling back to Dark.`);
-                    localStorage.setItem(STORAGE_KEY, 'dark');
-                    applyThemeToDOM('dark');
-                    window.dispatchEvent(new CustomEvent('p24-theme-changed', { detail: { themeId: 'dark' } }));
-                }
-            }
         }
     };
-
-    // Validate theme validity on page load
-    document.addEventListener('DOMContentLoaded', () => {
-        window.ThemeManager.validateActiveTheme();
-    });
 })();
