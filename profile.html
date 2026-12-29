@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>24 – Profile</title>
+    <meta name="description" content="Manage your Project 24 profile, synced preferences, and account session." />
+    <script src="theme-manager.js"></script>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="manifest" href="manifest.json" />
+    <link rel="icon" href="icons/icon-192.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="icons/icon-192.svg" />
+    <meta name="theme-color" content="#050505" />
+    <script src="supabase-config.js"></script>
+    <script src="supabase-client.js"></script>
+    <script src="auth.js"></script>
+</head>
+<body class="profile-page">
+    <main>
+        <header>
+            <div class="header-left">
+                <a href="index.html" class="back-btn" id="backBtn" aria-label="Back to home">
+                    <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="19" y1="12" x2="5" y2="12"></line>
+                        <polyline points="12 19 5 12 12 5"></polyline>
+                    </svg>
+                </a>
+                <a href="index.html" class="logo-link" aria-label="Back to home"><h1 class="logo">24</h1></a>
+            </div>
+            <div class="menu-btn" id="menuBtn" aria-label="Open menu">
+                <div class="bar"></div>
+                <div class="bar"></div>
+                <div class="bar"></div>
+            </div>
+        </header>
+
+        <div class="menu-overlay" id="menuOverlay">
+            <div class="menu-content">
+                <button class="close-btn" id="closeBtn" aria-label="Close menu">&times;</button>
+                <nav class="menu-nav">
+                    <a href="about.html" class="menu-nav-link" id="tabAbout">About Us</a>
+                    <a href="contact.html" class="menu-nav-link" id="tabContact">Contact Us</a>
+                    <a href="tools.html" class="menu-nav-link" id="tabTools">Try More Tools</a>
+                    <a href="settings.html" class="menu-nav-link" id="tabSettings">Settings</a>
+                    <a href="profile.html" class="menu-nav-link active" id="tabAccount">Profile</a>
+                </nav>
+            </div>
+        </div>
+
+        <section class="profile-container">
+            <div class="subtitle">ACCOUNT</div>
+            <h2 class="page-heading">Profile</h2>
+
+            <div class="auth-alert" id="profileAlert" style="display: none;" role="alert"></div>
+
+            <div class="profile-card" id="profileCard">
+                <div class="profile-card-header">
+                    <span class="profile-label">Account Details</span>
+                    <span class="profile-badge-ok">SIGNED IN</span>
+                </div>
+
+                <form class="auth-form" id="profileForm">
+                    <div class="form-field">
+                        <label class="auth-label" for="profileDisplayName">Display Name</label>
+                        <input type="text" id="profileDisplayName" class="auth-input" maxlength="80" required placeholder="Loading..." />
+                    </div>
+                    <div class="form-field">
+                        <span class="auth-label">Email</span>
+                        <div class="profile-value-box" id="profileEmail">Loading...</div>
+                    </div>
+                    <div class="form-field">
+                        <span class="auth-label">Local Timezone</span>
+                        <div class="profile-value-box profile-mono" id="profileTimezone">-</div>
+                    </div>
+                    <div class="form-field">
+                        <span class="auth-label">Synced Theme</span>
+                        <div class="profile-value-box" id="profileTheme">-</div>
+                    </div>
+                    <button type="submit" class="btn-submit-auth" id="saveProfileBtn">Save Profile</button>
+                </form>
+            </div>
+
+            <div class="profile-card">
+                <div class="profile-card-header">
+                    <span class="profile-label">DayQuest Progress</span>
+                    <span class="profile-badge-neutral">PHASE 6</span>
+                </div>
+                <div class="profile-stats-grid">
+                    <div class="profile-stat">
+                        <span class="profile-stat-num" id="statLevel">1</span>
+                        <span class="profile-stat-label">Level</span>
+                    </div>
+                    <div class="profile-stat">
+                        <span class="profile-stat-num" id="statXp">0</span>
+                        <span class="profile-stat-label">Total XP</span>
+                    </div>
+                    <div class="profile-stat">
+                        <span class="profile-stat-num" id="statStreak">0</span>
+                        <span class="profile-stat-label">Streak</span>
+                    </div>
+                </div>
+                <p class="auth-footer-note" style="margin-top: 4px; text-align: left;" id="progressNote">Your DayQuest stats will live here once DayQuest launches in Phase 6.</p>
+            </div>
+
+            <div class="profile-logout-section">
+                <button type="button" class="btn-logout" id="logoutBtn">Sign Out</button>
+            </div>
+        </section>
+
+        <footer>
+            <p>You don't have 24 hours.</p>
+            <p>You have what's left.</p>
+        </footer>
+    </main>
+
+    <script src="script.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            const alertEl = document.getElementById('profileAlert');
+            const displayNameInput = document.getElementById('profileDisplayName');
+            const emailEl = document.getElementById('profileEmail');
+            const tzEl = document.getElementById('profileTimezone');
+            const themeEl = document.getElementById('profileTheme');
+            const saveBtn = document.getElementById('saveProfileBtn');
+            const logoutBtn = document.getElementById('logoutBtn');
+            const progressNote = document.getElementById('progressNote');
+
+            function showAlert(msg, type = 'error') {
+                alertEl.textContent = msg;
+                alertEl.className = `auth-alert ${type}`;
+                alertEl.style.display = 'block';
+            }
+
+            const user = await window.AuthService.requireAuth('profile.html');
+            if (!user) return;
+
+            emailEl.textContent = user.email || '-';
+            tzEl.textContent = window.AuthService.getLocalTimezone();
+            themeEl.textContent = (window.ThemeManager ? window.ThemeManager.getCurrentTheme() : 'dark').toUpperCase();
+
+            try {
+                const profile = await window.AuthService.loadProfile();
+                displayNameInput.value = (profile && profile.display_name) || (user.user_metadata && user.user_metadata.display_name) || '';
+            } catch (err) {
+                showAlert('Could not load profile from database. Make sure you ran 001_initial_schema.sql in Supabase SQL Editor.', 'warning');
+                displayNameInput.value = (user.user_metadata && user.user_metadata.display_name) || '';
+            }
+
+            try {
+                const settings = await window.AuthService.loadSettings();
+                if (settings && settings.preferred_theme) {
+                    themeEl.textContent = settings.preferred_theme.toUpperCase();
+                }
+            } catch (e) {
+                // Keep local value
+            }
+
+            try {
+                const progress = await window.AuthService.loadProgress();
+                if (progress) {
+                    document.getElementById('statLevel').textContent = progress.current_level;
+                    document.getElementById('statXp').textContent = progress.total_xp;
+                    document.getElementById('statStreak').textContent = progress.current_streak;
+                }
+            } catch (e) {
+                progressNote.textContent = 'Run supabase/migrations/001_initial_schema.sql in Supabase SQL Editor to enable progress sync.';
+            }
+
+            document.getElementById('profileForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                alertEl.style.display = 'none';
+                saveBtn.disabled = true;
+                saveBtn.textContent = 'Saving...';
+                try {
+                    await window.AuthService.updateProfile({ displayName: displayNameInput.value });
+                    await window.AuthService.saveSettings({
+                        timezone: window.AuthService.getLocalTimezone(),
+                        preferred_theme: window.ThemeManager ? window.ThemeManager.getCurrentTheme() : 'dark'
+                    });
+                    showAlert('Profile saved.', 'success');
+                } catch (err) {
+                    showAlert(err.message || 'Could not save profile.', 'error');
+                } finally {
+                    saveBtn.disabled = false;
+                    saveBtn.textContent = 'Save Profile';
+                }
+            });
+
+            logoutBtn.addEventListener('click', async () => {
+                logoutBtn.disabled = true;
+                logoutBtn.textContent = 'Signing out...';
+                try {
+                    await window.AuthService.signOut();
+                    window.location.replace('index.html');
+                } catch (err) {
+                    showAlert(err.message || 'Sign out failed.', 'error');
+                    logoutBtn.disabled = false;
+                    logoutBtn.textContent = 'Sign Out';
+                }
+            });
+        });
+
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('sw.js').catch(err => {
+                    console.error('ServiceWorker registration failed: ', err);
+                });
+            });
+        }
+    </script>
+</body>
+</html>

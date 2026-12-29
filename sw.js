@@ -1,4 +1,4 @@
-const CACHE_NAME = '24-cache-v6';
+const CACHE_NAME = '24-cache-v7';
 const urlsToCache = [
     './',
     './index.html',
@@ -11,6 +11,8 @@ const urlsToCache = [
     './focus-mode.html',
     './life-moments.html',
     './settings.html',
+    './login.html',
+    './profile.html',
     './admin.html',
     './style.css',
     './script.js',
@@ -19,6 +21,8 @@ const urlsToCache = [
     './theme-manager.js',
     './storage-service.js',
     './supabase-config.js',
+    './supabase-client.js',
+    './auth.js',
     './tools.js',
     './utils.js',
     './manifest.json',
@@ -33,6 +37,7 @@ self.addEventListener('install', event => {
             .then(cache => {
                 return cache.addAll(urlsToCache);
             })
+            .then(() => self.skipWaiting())
     );
 });
 
@@ -47,11 +52,21 @@ self.addEventListener('activate', event => {
                     }
                 })
             );
-        })
+        }).then(() => self.clients.claim())
     );
 });
 
 self.addEventListener('fetch', event => {
+    const reqUrl = event.request.url || '';
+    // Always bypass cache for Supabase API & Auth requests and non-GET requests
+    if (
+        event.request.method !== 'GET' ||
+        reqUrl.includes('.supabase.co') ||
+        reqUrl.includes('cdn.jsdelivr.net')
+    ) {
+        return;
+    }
+
     event.respondWith(
         caches.match(event.request)
             .then(response => {

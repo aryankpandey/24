@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>24 – Account</title>
+    <meta name="description" content="Sign in or create your Project 24 account for DayQuest and synced preferences." />
+    <script src="theme-manager.js"></script>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="manifest" href="manifest.json" />
+    <link rel="icon" href="icons/icon-192.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="icons/icon-192.svg" />
+    <meta name="theme-color" content="#050505" />
+    <script src="supabase-config.js"></script>
+    <script src="supabase-client.js"></script>
+    <script src="auth.js"></script>
+</head>
+<body class="auth-page">
+    <main>
+        <header>
+            <div class="header-left">
+                <a href="index.html" class="back-btn" id="backBtn" aria-label="Back to home">
+                    <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="19" y1="12" x2="5" y2="12"></line>
+                        <polyline points="12 19 5 12 12 5"></polyline>
+                    </svg>
+                </a>
+                <a href="index.html" class="logo-link" aria-label="Back to home"><h1 class="logo">24</h1></a>
+            </div>
+            <div class="menu-btn" id="menuBtn" aria-label="Open menu">
+                <div class="bar"></div>
+                <div class="bar"></div>
+                <div class="bar"></div>
+            </div>
+        </header>
+
+        <div class="menu-overlay" id="menuOverlay">
+            <div class="menu-content">
+                <button class="close-btn" id="closeBtn" aria-label="Close menu">&times;</button>
+                <nav class="menu-nav">
+                    <a href="about.html" class="menu-nav-link" id="tabAbout">About Us</a>
+                    <a href="contact.html" class="menu-nav-link" id="tabContact">Contact Us</a>
+                    <a href="tools.html" class="menu-nav-link" id="tabTools">Try More Tools</a>
+                    <a href="settings.html" class="menu-nav-link" id="tabSettings">Settings</a>
+                    <a href="login.html" class="menu-nav-link active" id="tabAccount">Sign In</a>
+                </nav>
+            </div>
+        </div>
+
+        <section class="auth-card-container">
+            <div class="subtitle">ACCOUNT</div>
+            <h2 class="page-heading" id="authHeading">Sign In</h2>
+            <p class="auth-desc" id="authSubtitle">Sign in to sync your DayQuest missions, progress, and theme preferences. The 24-hour countdown always works without an account.</p>
+
+            <div class="auth-alert" id="authAlert" style="display: none;" role="alert"></div>
+
+            <!-- Mode Tabs (Login / Sign Up) -->
+            <div class="auth-tabs" id="authTabs">
+                <button type="button" class="auth-tab-btn active" id="modeLoginBtn">Sign In</button>
+                <button type="button" class="auth-tab-btn" id="modeSignupBtn">Create Account</button>
+            </div>
+
+            <!-- Sign In Form -->
+            <form class="auth-form" id="loginForm">
+                <div class="form-field">
+                    <label class="auth-label" for="loginEmail">Email</label>
+                    <input type="email" id="loginEmail" class="auth-input" placeholder="you@example.com" required autocomplete="email" />
+                </div>
+                <div class="form-field">
+                    <label class="auth-label" for="loginPassword">Password</label>
+                    <input type="password" id="loginPassword" class="auth-input" placeholder="Your password" required autocomplete="current-password" />
+                </div>
+                <button type="submit" class="btn-submit-auth" id="loginSubmitBtn">Sign In</button>
+                <div class="auth-row-between">
+                    <button type="button" class="btn-link" id="openForgotBtn">Forgot password?</button>
+                </div>
+            </form>
+
+            <!-- Sign Up Form -->
+            <form class="auth-form" id="signupForm" style="display: none;">
+                <div class="form-field">
+                    <label class="auth-label" for="signupName">Display Name</label>
+                    <input type="text" id="signupName" class="auth-input" placeholder="How should we call you?" maxlength="80" required autocomplete="name" />
+                </div>
+                <div class="form-field">
+                    <label class="auth-label" for="signupEmail">Email</label>
+                    <input type="email" id="signupEmail" class="auth-input" placeholder="you@example.com" required autocomplete="email" />
+                </div>
+                <div class="form-field">
+                    <label class="auth-label" for="signupPassword">Password</label>
+                    <input type="password" id="signupPassword" class="auth-input" placeholder="At least 6 characters" minlength="6" required autocomplete="new-password" />
+                </div>
+                <div class="form-field">
+                    <label class="auth-label" for="signupConfirm">Confirm Password</label>
+                    <input type="password" id="signupConfirm" class="auth-input" placeholder="Re-enter password" minlength="6" required autocomplete="new-password" />
+                </div>
+                <button type="submit" class="btn-submit-auth" id="signupSubmitBtn">Create Account</button>
+            </form>
+
+            <!-- Forgot Password Form -->
+            <form class="auth-form" id="forgotForm" style="display: none;">
+                <div class="form-field">
+                    <label class="auth-label" for="forgotEmail">Account Email</label>
+                    <input type="email" id="forgotEmail" class="auth-input" placeholder="you@example.com" required autocomplete="email" />
+                </div>
+                <button type="submit" class="btn-submit-auth" id="forgotSubmitBtn">Send Reset Link</button>
+                <div class="auth-row-between">
+                    <button type="button" class="btn-link" id="backToLoginBtn">&larr; Back to Sign In</button>
+                </div>
+            </form>
+
+            <!-- Set New Password Form (Recovery Mode) -->
+            <form class="auth-form" id="resetPasswordForm" style="display: none;">
+                <div class="form-field">
+                    <label class="auth-label" for="newPassword">New Password</label>
+                    <input type="password" id="newPassword" class="auth-input" placeholder="At least 6 characters" minlength="6" required autocomplete="new-password" />
+                </div>
+                <div class="form-field">
+                    <label class="auth-label" for="confirmNewPassword">Confirm New Password</label>
+                    <input type="password" id="confirmNewPassword" class="auth-input" placeholder="Re-enter new password" minlength="6" required autocomplete="new-password" />
+                </div>
+                <button type="submit" class="btn-submit-auth" id="resetSubmitBtn">Update Password</button>
+            </form>
+
+            <p class="auth-footer-note">Powered by Supabase Authentication. Your password is never stored in Project 24 tables.</p>
+        </section>
+
+        <footer>
+            <p>You don't have 24 hours.</p>
+            <p>You have what's left.</p>
+        </footer>
+    </main>
+
+    <script src="script.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            const params = new URLSearchParams(window.location.search);
+            const nextUrl = window.AuthService.getSafeRedirect(params.get('next'), 'profile.html');
+
+            const authHeading = document.getElementById('authHeading');
+            const authSubtitle = document.getElementById('authSubtitle');
+            const authAlert = document.getElementById('authAlert');
+            const authTabs = document.getElementById('authTabs');
+
+            const modeLoginBtn = document.getElementById('modeLoginBtn');
+            const modeSignupBtn = document.getElementById('modeSignupBtn');
+            const openForgotBtn = document.getElementById('openForgotBtn');
+            const backToLoginBtn = document.getElementById('backToLoginBtn');
+
+            const loginForm = document.getElementById('loginForm');
+            const signupForm = document.getElementById('signupForm');
+            const forgotForm = document.getElementById('forgotForm');
+            const resetPasswordForm = document.getElementById('resetPasswordForm');
+
+            function showAlert(message, type = 'error') {
+                authAlert.textContent = message;
+                authAlert.className = `auth-alert ${type}`;
+                authAlert.style.display = 'block';
+            }
+
+            function hideAlert() {
+                authAlert.style.display = 'none';
+            }
+
+            function setMode(mode) {
+                hideAlert();
+                loginForm.style.display = 'none';
+                signupForm.style.display = 'none';
+                forgotForm.style.display = 'none';
+                resetPasswordForm.style.display = 'none';
+                modeLoginBtn.classList.remove('active');
+                modeSignupBtn.classList.remove('active');
+                authTabs.style.display = (mode === 'login' || mode === 'signup') ? 'flex' : 'none';
+
+                if (mode === 'login') {
+                    authHeading.textContent = 'Sign In';
+                    authSubtitle.textContent = 'Sign in to sync your DayQuest missions, progress, and theme preferences. The 24-hour countdown always works without an account.';
+                    loginForm.style.display = 'flex';
+                    modeLoginBtn.classList.add('active');
+                } else if (mode === 'signup') {
+                    authHeading.textContent = 'Create Account';
+                    authSubtitle.textContent = 'Create your private Project 24 account for DayQuest and synced preferences.';
+                    signupForm.style.display = 'flex';
+                    modeSignupBtn.classList.add('active');
+                } else if (mode === 'forgot') {
+                    authHeading.textContent = 'Reset Password';
+                    authSubtitle.textContent = 'Enter your email and we will send you a password reset link.';
+                    forgotForm.style.display = 'flex';
+                } else if (mode === 'recovery') {
+                    authHeading.textContent = 'Set New Password';
+                    authSubtitle.textContent = 'Choose a new password for your Project 24 account.';
+                    resetPasswordForm.style.display = 'flex';
+                }
+            }
+
+            modeLoginBtn.addEventListener('click', () => setMode('login'));
+            modeSignupBtn.addEventListener('click', () => setMode('signup'));
+            openForgotBtn.addEventListener('click', () => setMode('forgot'));
+            backToLoginBtn.addEventListener('click', () => setMode('login'));
+
+            // Check config health up front
+            const cfg = window.SupabaseClient.getConfig();
+            if (!cfg.isConfigured) {
+                if (cfg.keyDuplicated) {
+                    showAlert('Configuration warning: The Publishable key in supabase-config.js appears to be pasted twice. Please keep only one copy and reload.', 'warning');
+                } else {
+                    showAlert('Supabase is not configured yet. Add your Project URL and Publishable key to supabase-config.js.', 'warning');
+                }
+            }
+
+            // Initialize Auth
+            const existingUser = await window.AuthService.getSessionUser();
+            if (window.AuthService.isRecoveryMode()) {
+                setMode('recovery');
+            } else if (existingUser) {
+                window.location.replace(nextUrl);
+                return;
+            }
+
+            window.addEventListener('p24-auth-changed', (e) => {
+                if (e.detail && e.detail.event === 'PASSWORD_RECOVERY') {
+                    setMode('recovery');
+                }
+            });
+
+            // Sign In submit
+            loginForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                hideAlert();
+                const btn = document.getElementById('loginSubmitBtn');
+                btn.disabled = true;
+                btn.textContent = 'Signing in...';
+                try {
+                    await window.AuthService.signIn({
+                        email: document.getElementById('loginEmail').value,
+                        password: document.getElementById('loginPassword').value
+                    });
+                    window.location.replace(nextUrl);
+                } catch (err) {
+                    showAlert(err.message || 'Sign in failed. Please check your credentials.', 'error');
+                    btn.disabled = false;
+                    btn.textContent = 'Sign In';
+                }
+            });
+
+            // Sign Up submit
+            signupForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                hideAlert();
+                const pw = document.getElementById('signupPassword').value;
+                const confirm = document.getElementById('signupConfirm').value;
+                if (pw !== confirm) {
+                    showAlert('Passwords do not match.', 'error');
+                    return;
+                }
+                const btn = document.getElementById('signupSubmitBtn');
+                btn.disabled = true;
+                btn.textContent = 'Creating account...';
+                try {
+                    const data = await window.AuthService.signUp({
+                        displayName: document.getElementById('signupName').value,
+                        email: document.getElementById('signupEmail').value,
+                        password: pw
+                    });
+                    if (data && data.session) {
+                        window.location.replace(nextUrl);
+                    } else {
+                        showAlert('Account created! Please check your email to confirm your account, then sign in.', 'success');
+                        signupForm.reset();
+                    }
+                } catch (err) {
+                    showAlert(err.message || 'Could not create account.', 'error');
+                } finally {
+                    btn.disabled = false;
+                    btn.textContent = 'Create Account';
+                }
+            });
+
+            // Forgot Password submit
+            forgotForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                hideAlert();
+                const btn = document.getElementById('forgotSubmitBtn');
+                btn.disabled = true;
+                btn.textContent = 'Sending link...';
+                try {
+                    await window.AuthService.sendPasswordReset(document.getElementById('forgotEmail').value);
+                    showAlert('Password reset link sent! Check your email inbox (and spam folder).', 'success');
+                    forgotForm.reset();
+                } catch (err) {
+                    showAlert(err.message || 'Could not send reset email.', 'error');
+                } finally {
+                    btn.disabled = false;
+                    btn.textContent = 'Send Reset Link';
+                }
+            });
+
+            // Reset Password submit
+            resetPasswordForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                hideAlert();
+                const pw = document.getElementById('newPassword').value;
+                const confirm = document.getElementById('confirmNewPassword').value;
+                if (pw !== confirm) {
+                    showAlert('Passwords do not match.', 'error');
+                    return;
+                }
+                const btn = document.getElementById('resetSubmitBtn');
+                btn.disabled = true;
+                btn.textContent = 'Updating...';
+                try {
+                    await window.AuthService.updatePassword(pw);
+                    showAlert('Password updated! Redirecting to your profile...', 'success');
+                    setTimeout(() => window.location.replace('profile.html'), 1200);
+                } catch (err) {
+                    showAlert(err.message || 'Could not update password.', 'error');
+                    btn.disabled = false;
+                    btn.textContent = 'Update Password';
+                }
+            });
+        });
+
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('sw.js').catch(err => {
+                    console.error('ServiceWorker registration failed: ', err);
+                });
+            });
+        }
+    </script>
+</body>
+</html>

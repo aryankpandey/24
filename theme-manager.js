@@ -110,7 +110,7 @@
             return false;
         },
 
-        async setTheme(themeId) {
+        async setTheme(themeId, options = {}) {
             const theme = this.getTheme(themeId);
             if (!theme) return false;
 
@@ -119,6 +119,9 @@
                 localStorage.setItem(STORAGE_KEY, theme.id);
                 applyThemeToDOM(theme.id);
                 window.dispatchEvent(new CustomEvent('p24-theme-changed', { detail: { themeId: theme.id } }));
+                if (!options.skipRemoteSync && window.AuthService && typeof window.AuthService.syncThemePreference === 'function') {
+                    window.AuthService.syncThemePreference(theme.id);
+                }
                 return true;
             }
 

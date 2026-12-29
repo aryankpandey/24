@@ -1,0 +1,22 @@
+# Environment & secrets (NEVER commit real credentials)
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+
+# Node / tooling (if used locally later)
+node_modules/
+npm-debug.log*
+yarn-error.log*
+
+# Supabase CLI local temp files
+supabase/.temp/
+supabase/.branches/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log
