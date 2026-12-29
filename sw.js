@@ -1,4 +1,4 @@
-const CACHE_NAME = '24-cache-v7';
+const CACHE_NAME = '24-cache-v8';
 const urlsToCache = [
     './',
     './index.html',
@@ -9,7 +9,7 @@ const urlsToCache = [
     './countdown.html',
     './goal-reminder.html',
     './focus-mode.html',
-    './life-moments.html',
+    './dayquest.html',
     './settings.html',
     './login.html',
     './profile.html',
