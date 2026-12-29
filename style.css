@@ -1343,6 +1343,495 @@ body.profile-page main {
     border-color: #ef4444;
 }
 
+/* ===== DayQuest (Tool 05 — Theme-Aware CSS Variables Only) ===== */
+body.dayquest-page {
+    overflow: auto;
+    align-items: flex-start;
+}
+
+body.dayquest-page main {
+    height: auto;
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding-top: 5vh;
+    padding-bottom: 6vh;
+    max-width: 680px;
+}
+
+.dq-container {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    width: 100%;
+    padding: 20px 0 36px 0;
+    animation: fadeIn 0.35s ease;
+    text-align: left;
+}
+
+.dq-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.dq-tagline {
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+.dq-btn-primary {
+    background-color: var(--text-primary);
+    color: var(--bg-color);
+    border: none;
+    border-radius: 8px;
+    padding: 10px 16px;
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    white-space: nowrap;
+}
+
+.dq-btn-primary:hover {
+    opacity: 0.9;
+    transform: translateY(-1px);
+}
+
+.dq-btn-secondary {
+    background-color: var(--button-bg);
+    color: var(--text-primary);
+    border: 1px solid var(--button-border);
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-family: var(--font-sans);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.dq-btn-secondary:hover {
+    background-color: var(--button-hover);
+    border-color: var(--card-border-hover);
+}
+
+.dq-recovery-banner {
+    background-color: var(--card-bg);
+    border: 1px solid var(--accent-color);
+    border-radius: 12px;
+    padding: 14px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.dq-recovery-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 2px;
+}
+
+.dq-recovery-text {
+    font-size: 12px;
+    color: var(--text-secondary);
+    line-height: 1.5;
+}
+
+.dq-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+}
+
+@media (min-width: 520px) {
+    .dq-stats-grid {
+        grid-template-columns: repeat(4, 1fr);
+    }
+}
+
+.dq-stat-card {
+    background-color: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.dq-stat-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+}
+
+.dq-stat-value {
+    font-family: var(--font-mono);
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--text-primary);
+}
+
+.dq-panel {
+    background-color: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    padding: 14px 16px;
+}
+
+.dq-panel-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+}
+
+.dq-row-between {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+}
+
+.dq-mono-sm {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text-secondary);
+}
+
+.dq-weekly-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+}
+
+.dq-mini-stat {
+    background-color: var(--card-bg-elevated);
+    border: 1px solid var(--card-border);
+    border-radius: 8px;
+    padding: 10px 8px;
+    text-align: center;
+}
+
+.dq-mini-num {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--text-primary);
+}
+
+.dq-mini-label {
+    font-size: 10px;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.dq-tabs {
+    display: flex;
+    gap: 6px;
+    padding: 4px;
+    background-color: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 10px;
+    overflow-x: auto;
+}
+
+.dq-tab-btn {
+    flex: 1;
+    padding: 9px 10px;
+    background: none;
+    border: none;
+    border-radius: 7px;
+    color: var(--text-secondary);
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.2s ease;
+}
+
+.dq-tab-btn.active {
+    background-color: var(--card-bg-elevated);
+    color: var(--text-primary);
+}
+
+.dq-filters {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+@media (min-width: 520px) {
+    .dq-filters {
+        grid-template-columns: 2fr 1fr 1fr 1fr;
+    }
+}
+
+.dq-input,
+.dq-select {
+    background-color: var(--input-bg);
+    border: 1px solid var(--button-border);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    font-size: 13px;
+    padding: 9px 11px;
+    border-radius: 8px;
+    outline: none;
+}
+
+.dq-input:focus,
+.dq-select:focus {
+    border-color: var(--accent-color);
+}
+
+.dq-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.dq-empty {
+    background-color: var(--card-bg);
+    border: 1px dashed var(--card-border-hover);
+    border-radius: 12px;
+    padding: 28px 16px;
+    text-align: center;
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+.dq-item-card {
+    background-color: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    transition: border-color 0.2s ease, opacity 0.2s ease;
+}
+
+.dq-item-card:hover {
+    border-color: var(--card-border-hover);
+}
+
+.dq-item-card.is-completed {
+    opacity: 0.72;
+}
+
+.dq-item-badges {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 6px;
+}
+
+.dq-chip {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.7px;
+    text-transform: uppercase;
+    padding: 2px 7px;
+    border-radius: 4px;
+    background-color: var(--accent-badge-bg);
+    border: 1px solid var(--card-border);
+    color: var(--text-secondary);
+}
+
+.dq-chip.xp {
+    color: var(--accent-color);
+}
+
+.dq-chip.prio-high {
+    color: var(--accent-red);
+}
+
+.dq-chip.done {
+    color: #22c55e;
+}
+
+.dq-item-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 2px;
+}
+
+.dq-item-card.is-completed .dq-item-title {
+    text-decoration: line-through;
+}
+
+.dq-item-desc {
+    font-size: 13px;
+    color: var(--text-secondary);
+    line-height: 1.5;
+}
+
+.dq-item-meta {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text-secondary);
+    margin-top: 6px;
+}
+
+.dq-item-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+}
+
+.dq-btn-complete {
+    background-color: var(--text-primary);
+    color: var(--bg-color);
+    border: none;
+    border-radius: 6px;
+    padding: 6px 12px;
+    font-family: var(--font-sans);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.dq-btn-complete:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.dq-icon-btn {
+    background-color: var(--button-bg);
+    border: 1px solid var(--button-border);
+    color: var(--text-primary);
+    border-radius: 6px;
+    padding: 6px 10px;
+    font-family: var(--font-sans);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.dq-icon-btn.danger {
+    color: var(--accent-red);
+}
+
+.dq-idea-chips {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.dq-idea-chip {
+    background-color: var(--button-bg);
+    border: 1px solid var(--button-border);
+    color: var(--text-primary);
+    border-radius: 20px;
+    padding: 6px 12px;
+    font-family: var(--font-sans);
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.dq-idea-chip:hover {
+    background-color: var(--button-hover);
+    border-color: var(--accent-color);
+}
+
+.dq-achievements-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+}
+
+@media (min-width: 480px) {
+    .dq-achievements-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+.dq-badge-card {
+    background-color: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.dq-badge-card.unlocked {
+    border-color: var(--accent-color);
+}
+
+.dq-badge-card.locked {
+    opacity: 0.6;
+}
+
+.dq-badge-status {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: var(--text-secondary);
+}
+
+.dq-badge-card.unlocked .dq-badge-status {
+    color: #22c55e;
+}
+
+.dq-badge-name {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text-primary);
+}
+
+.dq-badge-desc {
+    font-size: 12px;
+    color: var(--text-secondary);
+    line-height: 1.4;
+}
+
+.dq-modal {
+    max-width: 460px;
+    max-height: 90vh;
+    overflow-y: auto;
+}
+
+.dq-modal-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 16px;
+}
+
+.dq-textarea {
+    min-height: 70px;
+    resize: vertical;
+}
+
+.dq-form-row {
+    display: flex;
+    gap: 10px;
+}
+
+@media (max-width: 420px) {
+    .dq-form-row {
+        flex-direction: column;
+    }
+}
+
 /* Reduced motion */
 @media (prefers-reduced-motion: reduce) {
     .progress-bar,

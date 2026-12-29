@@ -15,7 +15,7 @@
     <script src="supabase-client.js" defer></script>
     <script src="auth.js" defer></script>
 </head>
-<body class="tool-detail-page">
+<body class="dayquest-page">
     <main>
         <header>
             <div class="header-left">
@@ -47,15 +47,149 @@
             </div>
         </div>
 
-        <section class="tool-page-container">
-            <div class="subtitle">TOOL 05 · DAYQUEST</div>
-            <h2 class="page-heading">DayQuest</h2>
-            <p class="tool-desc">Turn Everyday Responsibilities Into Missions.</p>
+        <section class="dq-container" id="dqApp">
+            <div class="dq-header">
+                <div>
+                    <div class="subtitle" style="margin-bottom: 6px;">TOOL 05 · DAYQUEST</div>
+                    <h2 class="page-heading" style="text-align: left; margin-bottom: 4px;">DayQuest</h2>
+                    <p class="dq-tagline">Turn Everyday Responsibilities Into Missions.</p>
+                </div>
+                <button type="button" class="dq-btn-primary" id="quickAddBtn">+ New Mission</button>
+            </div>
 
-            <div class="placeholder-card">
-                <span class="placeholder-badge">PHASE 6</span>
-                <h3 class="placeholder-title">DayQuest Dashboard Coming in Phase 6</h3>
-                <p class="placeholder-text">This route is live and ready. Daily missions, side quests, weekly challenges, XP, levels, streaks, achievements, and Recovery Mode will be built here in Phase 6.</p>
+            <div class="auth-alert" id="dqAlert" style="display: none;" role="alert"></div>
+
+            <!-- Friendly Recovery Mode Banner -->
+            <div class="dq-recovery-banner" id="recoveryBanner" style="display: none;">
+                <div>
+                    <div class="dq-recovery-title">Welcome Back — Fresh Start</div>
+                    <p class="dq-recovery-text">Missing a day doesn't erase your progress. Pick one small win today to rebuild your rhythm gently.</p>
+                </div>
+                <button type="button" class="dq-btn-secondary" id="recoveryQuickBtn">Add Easy 10 XP Quest</button>
+            </div>
+
+            <!-- Stats Dashboard -->
+            <div class="dq-stats-grid">
+                <div class="dq-stat-card">
+                    <span class="dq-stat-label">Level</span>
+                    <span class="dq-stat-value" id="dqLevel">1</span>
+                </div>
+                <div class="dq-stat-card">
+                    <span class="dq-stat-label">Total XP</span>
+                    <span class="dq-stat-value" id="dqXp">0</span>
+                </div>
+                <div class="dq-stat-card">
+                    <span class="dq-stat-label">Streak</span>
+                    <span class="dq-stat-value" id="dqStreak">0d</span>
+                </div>
+                <div class="dq-stat-card">
+                    <span class="dq-stat-label">Pending / Done</span>
+                    <span class="dq-stat-value" id="dqCounts">0 / 0</span>
+                </div>
+            </div>
+
+            <!-- Level XP Progress Bar -->
+            <div class="dq-panel">
+                <div class="dq-row-between">
+                    <span class="dq-panel-label">Level Progress</span>
+                    <span class="dq-mono-sm" id="dqXpBarText">0 / 100 XP</span>
+                </div>
+                <div class="progress-bar-wrapper" style="margin: 10px 0 0 0;">
+                    <div class="progress-bar" id="dqXpBar" style="width: 0%;"></div>
+                </div>
+            </div>
+
+            <!-- Weekly Stats Snapshot -->
+            <div class="dq-panel">
+                <div class="dq-row-between" style="margin-bottom: 10px;">
+                    <span class="dq-panel-label">Last 7 Days</span>
+                    <span class="dq-mono-sm" id="dqWeeklyRange">Weekly Snapshot</span>
+                </div>
+                <div class="dq-weekly-stats">
+                    <div class="dq-mini-stat">
+                        <span class="dq-mini-num" id="dqWeekMissions">0</span>
+                        <span class="dq-mini-label">Missions Done</span>
+                    </div>
+                    <div class="dq-mini-stat">
+                        <span class="dq-mini-num" id="dqWeekXp">0</span>
+                        <span class="dq-mini-label">XP Earned</span>
+                    </div>
+                    <div class="dq-mini-stat">
+                        <span class="dq-mini-num" id="dqBestStreak">0d</span>
+                        <span class="dq-mini-label">Best Streak</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- DayQuest Section Tabs -->
+            <div class="dq-tabs" role="tablist">
+                <button type="button" class="dq-tab-btn active" data-tab="missions" role="tab">Missions</button>
+                <button type="button" class="dq-tab-btn" data-tab="sidequests" role="tab">Side Quests</button>
+                <button type="button" class="dq-tab-btn" data-tab="challenges" role="tab">Weekly</button>
+                <button type="button" class="dq-tab-btn" data-tab="achievements" role="tab">Badges</button>
+            </div>
+
+            <!-- TAB 1: Daily Missions -->
+            <div class="dq-tab-panel" id="panelMissions">
+                <div class="dq-filters">
+                    <input type="search" id="missionSearch" class="dq-input" placeholder="Search missions..." />
+                    <select id="filterStatus" class="dq-select" aria-label="Filter by status">
+                        <option value="pending">Pending</option>
+                        <option value="completed">Completed</option>
+                        <option value="all">All Status</option>
+                    </select>
+                    <select id="filterCategory" class="dq-select" aria-label="Filter by category">
+                        <option value="all">All Categories</option>
+                        <option value="personal">Personal</option>
+                        <option value="study">Study</option>
+                        <option value="work">Work</option>
+                        <option value="health">Health</option>
+                        <option value="household">Household</option>
+                        <option value="finance">Finance</option>
+                        <option value="other">Other</option>
+                    </select>
+                    <select id="filterPriority" class="dq-select" aria-label="Filter by priority">
+                        <option value="all">All Priorities</option>
+                        <option value="high">High (40 XP)</option>
+                        <option value="medium">Medium (20 XP)</option>
+                        <option value="low">Low (10 XP)</option>
+                    </select>
+                </div>
+                <div class="dq-list" id="missionsList">
+                    <div class="dq-empty">Loading missions...</div>
+                </div>
+            </div>
+
+            <!-- TAB 2: Side Quests -->
+            <div class="dq-tab-panel" id="panelSidequests" style="display: none;">
+                <div class="dq-panel" style="margin-bottom: 14px;">
+                    <div class="dq-row-between" style="margin-bottom: 10px;">
+                        <span class="dq-panel-label">Quick-Add Ideas (10 XP each)</span>
+                        <button type="button" class="btn-link" id="addCustomSideQuestBtn" style="font-size: 12px;">+ Custom</button>
+                    </div>
+                    <div class="dq-idea-chips" id="sideQuestIdeas"></div>
+                </div>
+                <div class="dq-list" id="sideQuestsList">
+                    <div class="dq-empty">No side quests yet. Pick an idea above or create your own.</div>
+                </div>
+            </div>
+
+            <!-- TAB 3: Weekly Challenges -->
+            <div class="dq-tab-panel" id="panelChallenges" style="display: none;">
+                <div class="dq-row-between" style="margin-bottom: 12px;">
+                    <span class="dq-panel-label">Weekly Challenges (100 XP each)</span>
+                    <button type="button" class="dq-btn-secondary" id="newChallengeBtn">+ New Challenge</button>
+                </div>
+                <div class="dq-list" id="challengesList">
+                    <div class="dq-empty">No weekly challenges yet. Set a goal for the week!</div>
+                </div>
+            </div>
+
+            <!-- TAB 4: Achievements -->
+            <div class="dq-tab-panel" id="panelAchievements" style="display: none;">
+                <div class="dq-achievements-grid" id="achievementsGrid">
+                    <div class="dq-empty">Loading achievements...</div>
+                </div>
             </div>
         </section>
 
@@ -64,7 +198,91 @@
             <p>You have what's left.</p>
         </footer>
     </main>
+
+    <!-- Mission / Side Quest Modal -->
+    <div class="menu-overlay" id="missionModal" aria-hidden="true">
+        <div class="menu-content dq-modal">
+            <button type="button" class="close-btn" id="closeMissionModal" aria-label="Close modal">&times;</button>
+            <h3 class="dq-modal-title" id="missionModalTitle">New Mission</h3>
+            <form class="auth-form" id="missionForm">
+                <input type="hidden" id="missionId" />
+                <div class="form-field">
+                    <label class="auth-label" for="missionType">Type</label>
+                    <select id="missionType" class="dq-select" style="width: 100%;">
+                        <option value="daily">Daily Mission</option>
+                        <option value="side_quest">Side Quest (10 XP)</option>
+                    </select>
+                </div>
+                <div class="form-field">
+                    <label class="auth-label" for="missionTitle">Title *</label>
+                    <input type="text" id="missionTitle" class="auth-input" maxlength="120" placeholder="e.g. Finish math assignment" required />
+                </div>
+                <div class="form-field">
+                    <label class="auth-label" for="missionDesc">Description</label>
+                    <textarea id="missionDesc" class="auth-input dq-textarea" maxlength="1000" placeholder="Optional details or next step..."></textarea>
+                </div>
+                <div class="dq-form-row">
+                    <div class="form-field" style="flex: 1;">
+                        <label class="auth-label" for="missionCategory">Category</label>
+                        <select id="missionCategory" class="dq-select" style="width: 100%;">
+                            <option value="personal">Personal</option>
+                            <option value="study">Study</option>
+                            <option value="work">Work</option>
+                            <option value="health">Health</option>
+                            <option value="household">Household</option>
+                            <option value="finance">Finance</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+                    <div class="form-field" style="flex: 1;" id="priorityField">
+                        <label class="auth-label" for="missionPriority">Priority</label>
+                        <select id="missionPriority" class="dq-select" style="width: 100%;">
+                            <option value="low">Low (10 XP)</option>
+                            <option value="medium" selected>Medium (20 XP)</option>
+                            <option value="high">High (40 XP)</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-field">
+                    <label class="auth-label" for="missionDue">Deadline (Optional)</label>
+                    <input type="datetime-local" id="missionDue" class="auth-input" />
+                </div>
+                <button type="submit" class="btn-submit-auth" id="saveMissionBtn">Save Mission</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Weekly Challenge Modal -->
+    <div class="menu-overlay" id="challengeModal" aria-hidden="true">
+        <div class="menu-content dq-modal">
+            <button type="button" class="close-btn" id="closeChallengeModal" aria-label="Close modal">&times;</button>
+            <h3 class="dq-modal-title">New Weekly Challenge</h3>
+            <form class="auth-form" id="challengeForm">
+                <div class="form-field">
+                    <label class="auth-label" for="challengeTitle">Goal Title *</label>
+                    <input type="text" id="challengeTitle" class="auth-input" maxlength="120" placeholder="e.g. Complete 15 missions" required />
+                </div>
+                <div class="form-field">
+                    <label class="auth-label" for="challengeDesc">Description</label>
+                    <textarea id="challengeDesc" class="auth-input dq-textarea" maxlength="1000" placeholder="What does finishing this week look like?"></textarea>
+                </div>
+                <div class="dq-form-row">
+                    <div class="form-field" style="flex: 1;">
+                        <label class="auth-label" for="challengeTarget">Target Count *</label>
+                        <input type="number" id="challengeTarget" class="auth-input" min="1" max="1000" value="5" required />
+                    </div>
+                    <div class="form-field" style="flex: 1;">
+                        <label class="auth-label" for="challengeEnds">End Date *</label>
+                        <input type="date" id="challengeEnds" class="auth-input" required />
+                    </div>
+                </div>
+                <button type="submit" class="btn-submit-auth" id="saveChallengeBtn">Create Challenge</button>
+            </form>
+        </div>
+    </div>
+
     <script src="script.js"></script>
+    <script src="dayquest.js"></script>
     <script>
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
